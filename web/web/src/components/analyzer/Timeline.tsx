@@ -70,4 +70,4 @@ export default function Timeline({ analysis: a, currentTime, onSeek }: Props) {
       </p>
     </div>
   );
-}
+                }
