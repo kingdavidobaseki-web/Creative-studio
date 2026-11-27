@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import UploadZone from "../components/UploadZone";
+import BeatStrip from "../components/analyzer/BeatStrip";
+import MarkerList from "../components/analyzer/MarkerList";
 import Timeline from "../components/analyzer/Timeline";
 import EventList from "../components/analyzer/EventList";
 import Summary from "../components/analyzer/Summary";
@@ -7,12 +9,14 @@ import { AUDIO_EXT, Tool, studios } from "../lib/tools";
 import { useHealth } from "../lib/useHealth";
 import { useAnalyzer } from "../lib/useAnalyzer";
 import { usePlayer } from "../lib/usePlayer";
+import { useMarkers } from "../lib/useMarkers";
 
 export default function AnalyzerPage({ tool }: { tool: Tool }) {
   const studio = studios[tool.studio];
   const { data } = useHealth();
   const an = useAnalyzer();
   const pl = usePlayer(an.file);
+  const mk = useMarkers(an.result);
   const pct = Math.round(an.progress * 100);
 
   return (
@@ -59,8 +63,10 @@ export default function AnalyzerPage({ tool }: { tool: Tool }) {
 
       {an.result && (
         <div className="space-y-6">
+          <BeatStrip analysis={an.result} markers={mk.markers} audioRef={pl.audioRef} />
           <Summary analysis={an.result} onExport={an.download} />
-          <Timeline analysis={an.result} currentTime={pl.time} onSeek={pl.seek} />
+          <MarkerList m={mk} onPlay={pl.preview} />
+          <Timeline analysis={an.result} markers={mk.markers} currentTime={pl.time} onSeek={pl.seek} />
           <EventList analysis={an.result} onPlay={pl.preview} />
           <p className="text-xs text-zinc-500">
             Measured: tempo and beat times. Estimated: sections, buildups, drops and cut ideas. Treat estimates as a
