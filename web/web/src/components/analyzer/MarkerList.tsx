@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useMarkers } from "../../lib/useMarkers";
-import { EVERY_OPTIONS, FPS_OPTIONS, formatPrecise, formatTimecode, frameOf, markerLine, toCsv } from "../../lib/analysis/markers";
+import MarkerControls from "./MarkerControls";
+import { formatPrecise, formatTimecode, frameOf, markerLine, toCsv } from "../../lib/analysis/markers";
 
 type Settings = ReturnType<typeof useMarkers>;
 
-const field = "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2 text-sm text-white";
+const btn = "rounded-md bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700";
 
 export default function MarkerList({ m, onPlay }: { m: Settings; onPlay: (t: number) => void }) {
   const [note, setNote] = useState("");
@@ -34,17 +35,29 @@ export default function MarkerList({ m, onPlay }: { m: Settings; onPlay: (t: num
       <p className="mt-1 text-xs text-zinc-500">
         Beat times are measured. Which beat is &quot;beat 1&quot; is a guess, so change it if the cuts feel off.
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <label className="text-xs text-zinc-400">
-          Cut every
-          <select className={field} value={m.every} onChange={(e) => m.setEvery(Number(e.target.value))}>
-            {EVERY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs text-zinc-400">
-          Beat 1 is
-          <select className={field} value={m.start} onChange={(e) => m.setStart(Number(e.target.value))}>
+      <MarkerControls m={m} />
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-zinc-300">{m.markers.length} markers</span>
+        <button type="button" onClick={copy} className={btn}>
+          Copy list
+        </button>
+        <button type="button" onClick={download} className={btn}>
+          Download CSV
+        </button>
+        {note && <span className="text-xs text-zinc-400">{note}</span>}
+      </div>
+      <ul className="mt-3 max-h-80 overflow-y-auto">
+        {m.markers.map((b, i) => (
+          <li key={i} className="flex items-center gap-3 border-b border-zinc-800 py-2 last:border-0">
+            <button type="button" onClick={() => onPlay(b.time)} aria-label={`Preview marker ${i + 1}`} className={`w-24 shrink-0 ${btn}`}>
+              ▶ {formatPrecise(b.time)}
+            </button>
+            <span className="text-xs text-zinc-400">
+              #{i + 1} · frame {frameOf(b.time, m.fps)} · {formatTimecode(b.time, m.fps)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+    }
