@@ -1,8 +1,9 @@
 import { MouseEvent, useRef } from "react";
-import { Analysis, formatTime } from "../../lib/analysis/common";
+import { Analysis, Beat, formatTime } from "../../lib/analysis/common";
 
 interface Props {
   analysis: Analysis;
+  markers: Beat[];
   currentTime: number;
   onSeek: (t: number) => void;
 }
@@ -11,7 +12,7 @@ const W = 1000;
 const TOP = 10;
 const BASE = 118;
 
-export default function Timeline({ analysis: a, currentTime, onSeek }: Props) {
+export default function Timeline({ analysis: a, markers, currentTime, onSeek }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const x = (t: number) => (t / a.duration) * W;
 
@@ -21,7 +22,7 @@ export default function Timeline({ analysis: a, currentTime, onSeek }: Props) {
   });
   area += ` L${W},${BASE} Z`;
 
-  const ticks = a.beats.map((b) => `M${x(b.time).toFixed(1)},122 V134`).join(" ");
+  const lines = markers.map((b) => `M${x(b.time).toFixed(1)},0 V${BASE}`).join(" ");
 
   const seek = (e: MouseEvent<SVGSVGElement>) => {
     const r = ref.current?.getBoundingClientRect();
@@ -52,7 +53,7 @@ export default function Timeline({ analysis: a, currentTime, onSeek }: Props) {
           />
         ))}
         <path d={area} fill="#d946ef" fillOpacity={0.35} stroke="#e879f9" strokeWidth={2} />
-        <path d={ticks} stroke="#71717a" strokeWidth={1.5} fill="none" />
+        <path d={lines} stroke="#f5d0fe" strokeWidth={1.5} fill="none" opacity={0.7} />
         {a.drops.map((d, i) => (
           <line key={i} x1={x(d.time)} x2={x(d.time)} y1={0} y2={BASE + 10} stroke="#f87171" strokeWidth={4} />
         ))}
@@ -65,9 +66,9 @@ export default function Timeline({ analysis: a, currentTime, onSeek }: Props) {
         </text>
       </svg>
       <p className="mt-2 text-xs text-zinc-500">
-        Purple shape: loudness. Grey ticks: beats. Red lines: possible drops. Light bands: possible buildups (pink) and
-        breaks (grey). Tap the timeline to jump there.
+        Purple shape: loudness. Thin pink lines: your beat markers. Red lines: possible drops. Light bands: possible
+        buildups (light pink) and breaks (grey). Tap the timeline to jump there.
       </p>
     </div>
   );
-                }
+                                       }
